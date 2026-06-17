@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta http-equiv="refresh" content="5">
+    <title>Network Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="stats-container">
+
+    <div class="card total-card">
+        <h2>Total Devices</h2>
+        <p>{{ total }}</p>
+    </div>
+
+    <div class="card up-card">
+        <h2>UP Devices</h2>
+        <p>{{ up }}</p>
+    </div>
+
+    <div class="card down-card">
+        <h2>DOWN Devices</h2>
+        <p>{{ down }}</p>
+    </div>
+
+</div>
+
+        <h1>🌐 Network Monitoring Dashboard</h1>
+        <p>
+            Last Updated:
+            <strong>{{ last_updated }}</strong>
+        </p>
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search Device..."
+        >
+
+        <div class="chart-container">
+
+            <h2>Device Status Analytics</h2>
+
+            <canvas id="statusChart"></canvas>
+
+        </div>
+
+        <table>
+
+            <tr>
+                <th>Device Name</th>
+                <th>IP Address</th>
+                <th>Status</th>
+                <th>Latency</th>
+            </tr>
+
+            {% for device in devices %}
+
+            <tr>
+                <td>{{ device.name }}</td>
+                <td>{{ device.ip }}</td>
+
+                <td>
+                    <span class="
+                    {% if device.status == 'UP' %}
+                        up
+                    {% else %}
+                        down
+                    {% endif %}
+                    ">
+                        {{ device.status }}
+                    </span>
+                </td>
+
+                <td>{{ device.latency }} ms</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <script>
+
+    document.getElementById("searchInput")
+    .addEventListener("keyup", function() {
+
+    let value =
+    this.value.toLowerCase();
+
+    let rows =
+    document.querySelectorAll("table tr");
+
+    rows.forEach((row,index) => {
+
+        if(index === 0) return;
+
+        row.style.display =
+        row.innerText
+        .toLowerCase()
+        .includes(value)
+        ? ""
+        : "none";
+
+    });
+
+    });
+
+</script>
+
+<script>
+
+const ctx =
+document.getElementById('statusChart');
+
+const upCount = Number("{{ up }}");
+const downCount = Number("{{ down }}");
+
+new Chart(ctx, {
+
+    type: 'doughnut',
+
+    data: {
+
+        labels: [
+            'UP Devices',
+            'DOWN Devices'
+        ],
+
+        datasets: [{
+
+            data: [upCount, downCount],
+
+            backgroundColor: [
+                '#22c55e',
+                '#ef4444'
+            ]
+
+        }]
+
+    }
+
+});
+
+</script>
+</body>
+</html>
